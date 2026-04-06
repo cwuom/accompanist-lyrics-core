@@ -16,6 +16,7 @@ class AutoParser(
     private val fallbackPhoneticProvider: PhoneticProvider? = null,
     private val parsers: List<ILyricsParser> = listOf(
         TTMLParser(fallbackPhoneticProvider = fallbackPhoneticProvider),
+        NeteaseYrcParser,
         LyricifySyllableParser,
         EnhancedLrcParser,
         KugouKrcParser,
