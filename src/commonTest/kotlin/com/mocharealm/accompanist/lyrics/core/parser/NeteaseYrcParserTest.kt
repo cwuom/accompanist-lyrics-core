@@ -16,6 +16,7 @@ class NeteaseYrcParserTest {
 
         assertTrue(NeteaseYrcParser.canParse(content))
         assertFalse(NeteaseYrcParser.canParse("[00:12.58]难以忘记"))
+        assertFalse(NeteaseYrcParser.canParse("[30348,198]<0,33,0>(<33,33,0>And"))
     }
 
     @Test

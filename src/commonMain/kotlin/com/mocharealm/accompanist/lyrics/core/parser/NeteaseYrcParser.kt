@@ -22,7 +22,9 @@ object NeteaseYrcParser : ILyricsParser {
 
     override fun canParse(content: String): Boolean {
         return content.lineSequence().any { line ->
-            lineRegex.matches(line.trim()) && line.contains('(')
+            val trimmedLine = line.trim()
+            val match = lineRegex.matchEntire(trimmedLine) ?: return@any false
+            syllableRegex.containsMatchIn(match.groupValues[3])
         }
     }
 
@@ -43,17 +45,17 @@ object NeteaseYrcParser : ILyricsParser {
         val lineEnd = lineStart + lineDuration
         val content = match.groupValues[3]
 
-        val syllables = syllableRegex.findAll(content).mapNotNull { syllableMatch ->
-            val start = syllableMatch.groupValues[1].toIntOrNull() ?: return@mapNotNull null
+        val rawSyllables = syllableRegex.findAll(content).mapNotNull { syllableMatch ->
+            val rawStart = syllableMatch.groupValues[1].toIntOrNull() ?: return@mapNotNull null
             val duration = syllableMatch.groupValues[2].toIntOrNull() ?: return@mapNotNull null
             KaraokeSyllable(
                 content = syllableMatch.groupValues[3],
-                start = start,
-                end = start + duration
+                start = rawStart,
+                end = rawStart + duration
             )
         }.toList()
 
-        if (syllables.isEmpty()) {
+        if (rawSyllables.isEmpty()) {
             val plainText = content.trim()
             return if (plainText.isNotEmpty()) {
                 SyncedLine(
@@ -67,6 +69,7 @@ object NeteaseYrcParser : ILyricsParser {
             }
         }
 
+        val syllables = normalizeSyllableTimes(rawSyllables, lineStart)
         val effectiveStart = syllables.first().start
         val effectiveEnd = maxOf(lineEnd, syllables.last().end)
         return KaraokeLine.MainKaraokeLine(
@@ -76,5 +79,22 @@ object NeteaseYrcParser : ILyricsParser {
             start = effectiveStart,
             end = effectiveEnd
         )
+    }
+
+    private fun normalizeSyllableTimes(
+        syllables: List<KaraokeSyllable>,
+        lineStart: Int
+    ): List<KaraokeSyllable> {
+        val usesRelativeTime = syllables.first().start < lineStart
+        if (!usesRelativeTime) {
+            return syllables
+        }
+
+        return syllables.map { syllable ->
+            syllable.copy(
+                start = lineStart + syllable.start,
+                end = lineStart + syllable.end
+            )
+        }
     }
 }
