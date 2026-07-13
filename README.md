@@ -25,8 +25,8 @@ This repository hosts the `lyrics-core` code.
 - **🎤 Karaoke-Ready**: Provides syllable-level timing for precise karaoke-style highlighting.
 - **🌐 Translation Support**: Natively handles dual-language or translated lyric lines.
 - **🧩 Highly Extensible**: Easily add support for new or custom formats.
-- **🏷️ Metadata Extraction**: Reads standard tags like artist, album, title, and offset.
-- **🚀 Pure Kotlin/JVM**: No Android dependencies, suitable for any Kotlin project.
+- **🏷️ Metadata Extraction**: Enhanced LRC maps title and artist tags into `SyncedLyrics`.
+- **🚀 Platform-Neutral Parsing Code**: Parser sources live in `commonMain`; NeriPlayer builds this fork as an Android library module.
 
 ## 💿 Supported Formats
 
@@ -34,10 +34,15 @@ This repository hosts the `lyrics-core` code.
 - **Enhanced LRC**: Syllable-level timing, voice separation, and accompaniment tags.
 - **TTML (Apple Syllable)**: The format used by Apple Music.
 - **Lyricify Syllable**: Custom format from the [Lyricify App](https://github.com/WXRIW/Lyricify-App).
+- **NetEase YRC**: NetEase line and syllable timing data.
+- **Kugou KRC**: Kugou syllable timing, translation, and phonetic metadata.
 
 ## 🚀 Installation
 
-Add the dependency to your `build.gradle.kts`:
+NeriPlayer consumes this fork as the local `:accompanist-lyrics-core` module declared in the
+root `settings.gradle.kts`; no Maven dependency is needed inside NeriPlayer.
+
+External projects that want the upstream published artifact can use:
 
 ```kotlin
 dependencies {
@@ -45,7 +50,8 @@ dependencies {
 }
 ```
 
-*Replace `VERSION` with the latest version from Maven Central.*
+*Replace `VERSION` with an upstream version from Maven Central. The published artifact may not
+contain NeriPlayer fork-only changes.*
 
 -----
 
@@ -56,18 +62,14 @@ dependencies {
 For most use cases, `AutoParser` is the easiest way to parse lyrics without needing to know the format beforehand.
 
 ```kotlin
-// 1. Get your lyrics content from a file or network
 val lyricsContent: String = fetchLyrics()
 
-// 2. Create a default AutoParser instance
 val autoParser = AutoParser()
 
-// 3. Parse the content
 val lyrics = autoParser.parse(lyricsContent)
 
-// Now you have a unified SyncedLyrics object!
-println(lyrics.metadata.title)
-println(lyrics.lines.first().text)
+println(lyrics.title)
+println(lyrics.lines.first().start)
 ```
 
 ### Parsing a Specific Format
@@ -81,11 +83,12 @@ val lrcLines = listOf(
     "[00:39.96]我靠在里面，你就离开"
 )
 
-val lyrics = LrcParser.parse(lrcLines)
+val lyrics = EnhancedLrcParser.parse(lrcLines)
 println(lyrics.lines)
 ```
 
-*You can also use `EnhancedLrcParser`, `TTMLParser`, or `LyricifySyllableParser`.*
+*You can also use `TTMLParser()`, `NeteaseYrcParser`, `KugouKrcParser`, or
+`LyricifySyllableParser`.*
 
 -----
 
@@ -122,13 +125,13 @@ Pass your custom parser to the `AutoParser` constructor. Custom formats are chec
 ```kotlin
 // Build an AutoParser instance with your custom parser alongside built-in ones
 val autoParser = AutoParser(
-    listOf(
-        MyCustomParser(), // Checked first
+    parsers = listOf(
+        MyCustomParser(),
         KugouKrcParser,
-        TTMLParser,
+        TTMLParser(),
+        NeteaseYrcParser,
         LyricifySyllableParser,
         EnhancedLrcParser,
-        LrcParser
     )
 )
 
@@ -140,7 +143,7 @@ val lyrics = autoParser.parse(myCustomLyricsContent)
 Join the community, ask questions, and share your projects!
 
 - **Telegram:** [**mocha\_pot**](https://t.me/mocha_pot)
-- **GitHub Issues:** [**Create an Issue**](https://www.google.com/search?q=https://github.com/6xingyv/Accompanist-Lyrics/issues)
+- **GitHub Issues:** [**Create an Issue**](https://github.com/6xingyv/Accompanist-Lyrics/issues)
 
 ## 🤝 Contributing
 
