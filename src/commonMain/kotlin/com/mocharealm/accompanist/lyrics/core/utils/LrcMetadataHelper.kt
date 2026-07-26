@@ -62,7 +62,7 @@ object LrcMetadataHelper {
         }
     }
 
-    // 常见的制作信息角色（简繁 + 英文），用于识别“作词 : X”“OP：Y”这类非歌词的元数据行
+    // 常见的制作信息角色 (简繁 + 英文) , 用于识别"作词 : X""OP: Y"这类非歌词的元数据行
     private val CREDIT_ROLES = setOf(
         "作词", "作詞", "作曲", "编曲", "編曲", "制作人", "製作人", "制作", "製作",
         "出品", "出品人", "联合出品", "聯合出品", "营销", "營銷", "策划", "策劃",
@@ -77,7 +77,7 @@ object LrcMetadataHelper {
     )
 
     /**
-     * Detects credit/metadata content lines such as "作词 : 罗言" or "OP：唯迹文化".
+     * Detects credit/metadata content lines such as "作词 : 罗言" or "OP: 唯迹文化"
      *
      * Only treats a line as credit when the token before the separator is a known
      * production role, so ordinary lyrics that happen to contain a colon are kept.

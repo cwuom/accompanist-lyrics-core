@@ -60,7 +60,7 @@ sealed interface KaraokeLine : ISyncedLine {
         val accompanimentLines: List<AccompanimentKaraokeLine>? = null
     ) : KaraokeLine {
 
-        // 容错：音节乱序会使 end < start，钳制时长为非负，避免单行构造抛异常导致整份歌词失效
+        // 容错: 音节乱序会使 end < start, 钳制时长为非负, 避免单行构造抛异常导致整份歌词失效
         override val duration = (end - start).coerceAtLeast(0)
 
     }
@@ -73,7 +73,7 @@ sealed interface KaraokeLine : ISyncedLine {
         override val end: Int,
         override val phonetic: String? = null
     ) : KaraokeLine {
-        // 容错：音节乱序会使 end < start，钳制时长为非负，避免单行构造抛异常导致整份歌词失效
+        // 容错: 音节乱序会使 end < start, 钳制时长为非负, 避免单行构造抛异常导致整份歌词失效
         override val duration = (end - start).coerceAtLeast(0)
     }
 }

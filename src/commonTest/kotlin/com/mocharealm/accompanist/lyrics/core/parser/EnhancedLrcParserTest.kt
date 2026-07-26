@@ -35,7 +35,7 @@ class EnhancedLrcParserTest {
 
     @Test
     fun testCreditLineDoesNotStealTranslationOnSharedTimestamp() {
-        // 制作信息行与第一句正文共享时间戳；修复前 credit 会窃取第一句英文做译文，导致整体错位一行
+        // 制作信息行与第一句正文共享时间戳; 修复前 credit 会窃取第一句英文做译文, 导致整体错位一行
         val lrc = """
             [00:15.00]作词 : Anson Seabra
             [00:15.00]I've been on the low
@@ -122,9 +122,9 @@ class EnhancedLrcParserTest {
 
     @Test
     fun testOutOfOrderTimestampsDoNotThrowAndKeepOtherLines() {
-        // 乱序时间戳（第二行早于第一行）修复前会让 rearrangeUncheckedLineTime 产生 end < start，
-        // 触发 SyncedLine 的 require(end>=start) 抛异常，导致 AutoParser/parse 失败、整份歌词被丢弃。
-        // 修复后应容错解析并保留全部行，异常行的时长被钳制为非负
+        // 乱序时间戳 (第二行早于第一行) 修复前会让 rearrangeUncheckedLineTime 产生 end < start
+        // 触发 SyncedLine 的 require(end>=start) 抛异常, 导致 AutoParser/parse 失败, 整份歌词被丢弃
+        // 修复后应容错解析并保留全部行, 异常行的时长被钳制为非负
         val lrc = """
             [01:00.00]Later line
             [00:30.00]Earlier line
@@ -140,14 +140,14 @@ class EnhancedLrcParserTest {
         assertEquals("Later line", first.content)
         assertEquals("Earlier line", second.content)
         assertEquals("Final line", third.content)
-        // 乱序行的 end 被钳制为不小于 start，时长非负，不再触发构造异常
+        // 乱序行的 end 被钳制为不小于 start, 时长非负, 不再触发构造异常
         assertTrue(first.duration >= 0)
         assertTrue(first.end >= first.start)
     }
 
     @Test
     fun testModelConstructionToleratesEndBeforeStart() {
-        // 直接验证模型层去掉硬 require 后的容错：end < start 不再抛异常，时长钳制为 0
+        // 直接验证模型层去掉硬 require 后的容错: end < start 不再抛异常, 时长钳制为 0
         val synced = SyncedLine(
             content = "malformed",
             translation = null,

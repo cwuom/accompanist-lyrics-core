@@ -262,8 +262,8 @@ object EnhancedLrcParser : ILyricsParser {
                 else -> ""
             }
 
-            // 制作信息/元数据行（作词/作曲/OP 等）不参与原文↔译文配对：
-            // 既不去“窃取”后面的正文行当译文（否则同/近时间戳时会整体错位一行），
+            // 制作信息/元数据行 (作词/作曲/OP 等) 不参与原文↔译文配对:
+            // 既不去"窃取"后面的正文行当译文 (否则同/近时间戳时会整体错位一行)
             // 也不会被当作某行的译文显示
             if (LrcMetadataHelper.isCreditLine(contentStr)) {
                 list.add(line)
@@ -276,7 +276,7 @@ object EnhancedLrcParser : ILyricsParser {
                 if (j in usedIndices) continue
                 val nextLine = this[j]
 
-                // 兼容逻辑：类型相同，或者当 AccompanimentLine 的翻译未带 bg 标签而被识别为 MainLine 或 SyncedLine 时
+                // 兼容逻辑: 类型相同, 或者当 AccompanimentLine 的翻译未带 bg 标签而被识别为 MainLine 或 SyncedLine 时
                 val isCompatibleType = (line::class == nextLine::class) ||
                         (line is KaraokeLine.AccompanimentKaraokeLine && nextLine is KaraokeLine.MainKaraokeLine) ||
                         nextLine is SyncedLine
@@ -334,7 +334,7 @@ object EnhancedLrcParser : ILyricsParser {
         this.mapIndexed { index, line ->
             if (line is SyncedLine) {
                 val nextStart = this.getOrNull(index + 1)?.start ?: Int.MAX_VALUE
-                // 容错：下一行时间戳早于当前行（乱序）时钳制 end 不小于 start，
+                // 容错: 下一行时间戳早于当前行 (乱序) 时钳制 end 不小于 start
                 // 保证该行仍是有效可高亮区间而非触发构造异常被整体丢弃
                 val end = maxOf(line.start, nextStart)
                 line.copy(end = end)

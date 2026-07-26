@@ -236,7 +236,7 @@ class TTMLParser(
         val processedLines = syncedLyrics.lines.map { line ->
             if (line !is KaraokeLine) return@map line
 
-            // 如果当前行已有任何形式的发音（行级或音节级），则不进行 fallback
+            // 如果当前行已有任何形式的发音 (行级或音节级) , 则不进行 fallback
             val hasExistingPhonetic = !line.phonetic.isNullOrBlank() ||
                     line.syllables.any { !it.phonetic.isNullOrBlank() }
 

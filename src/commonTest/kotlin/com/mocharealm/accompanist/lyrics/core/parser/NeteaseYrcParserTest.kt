@@ -39,7 +39,7 @@ class NeteaseYrcParserTest {
 
     @Test
     fun `repairs missing spaces between english word syllables`() {
-        // 网易云 YRC 真实样本：部分英文词吞掉词尾空格（she/in），逐字拼接会粘连成 shegot/inthe
+        // 网易云 YRC 真实样本: 部分英文词吞掉词尾空格 (she/in) , 逐字拼接会粘连成 shegot/inthe
         val content = """
             [11490,4740](11490,120,0)And (11610,240,0)she(11850,360,0)got (12210,1020,0)older
             [9420,2000](9420,990,0)fairest (10410,180,0)in(10590,150,0)the (10740,450,0)land

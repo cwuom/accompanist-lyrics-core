@@ -81,9 +81,9 @@ object NeteaseYrcParser : ILyricsParser {
         )
     }
 
-    // 网易云 YRC 数据里部分英文词会吞掉词尾空格（如 `(..)in(..)the` 应为 "in the"），
-    // 逐字渲染时直接拼接就会粘连成 "inthe"。此处在相邻两个 ASCII 单词音节间补回空格；
-    // CJK 逐字（无词间空格）与标点边界不是 ASCII 字母数字，不受影响
+    // 网易云 YRC 数据里部分英文词会吞掉词尾空格 (如 `(..)in(..)the` 应为 "in the")
+    // 逐字渲染时直接拼接就会粘连成 "inthe"; 此处在相邻两个 ASCII 单词音节间补回空格
+    // CJK 逐字 (无词间空格) 与标点边界不是 ASCII 字母数字, 不受影响
     private fun normalizeSyllableSpacing(
         syllables: List<KaraokeSyllable>
     ): List<KaraokeSyllable> {
