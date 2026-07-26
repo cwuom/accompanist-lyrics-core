@@ -262,6 +262,15 @@ object EnhancedLrcParser : ILyricsParser {
                 else -> ""
             }
 
+            // 制作信息/元数据行（作词/作曲/OP 等）不参与原文↔译文配对：
+            // 既不去“窃取”后面的正文行当译文（否则同/近时间戳时会整体错位一行），
+            // 也不会被当作某行的译文显示
+            if (LrcMetadataHelper.isCreditLine(contentStr)) {
+                list.add(line)
+                usedIndices.add(i)
+                continue
+            }
+
             var translationFound = false
             for (j in i + 1 until this.size) {
                 if (j in usedIndices) continue
@@ -277,6 +286,10 @@ object EnhancedLrcParser : ILyricsParser {
                         is KaraokeLine -> nextLine.syllables.contentToString().trim()
                         is SyncedLine -> nextLine.content.trim()
                         else -> ""
+                    }
+                    // 译文候选不能是制作信息行
+                    if (LrcMetadataHelper.isCreditLine(nextContent)) {
+                        continue
                     }
                     if (contentStr != nextContent && contentStr.isNotEmpty()) {
                         val updated = when (line) {
@@ -320,7 +333,10 @@ object EnhancedLrcParser : ILyricsParser {
     private fun List<ISyncedLine>.rearrangeUncheckedLineTime(): List<ISyncedLine> =
         this.mapIndexed { index, line ->
             if (line is SyncedLine) {
-                val end = this.getOrNull(index + 1)?.start ?: Int.MAX_VALUE
+                val nextStart = this.getOrNull(index + 1)?.start ?: Int.MAX_VALUE
+                // 容错：下一行时间戳早于当前行（乱序）时钳制 end 不小于 start，
+                // 保证该行仍是有效可高亮区间而非触发构造异常被整体丢弃
+                val end = maxOf(line.start, nextStart)
                 line.copy(end = end)
             } else {
                 line

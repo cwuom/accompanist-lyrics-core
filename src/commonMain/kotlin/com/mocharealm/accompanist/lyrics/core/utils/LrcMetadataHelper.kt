@@ -61,4 +61,36 @@ object LrcMetadataHelper {
             } == true // If it doesn't match the pattern at all, keep it.
         }
     }
+
+    // 常见的制作信息角色（简繁 + 英文），用于识别“作词 : X”“OP：Y”这类非歌词的元数据行
+    private val CREDIT_ROLES = setOf(
+        "作词", "作詞", "作曲", "编曲", "編曲", "制作人", "製作人", "制作", "製作",
+        "出品", "出品人", "联合出品", "聯合出品", "营销", "營銷", "策划", "策劃",
+        "企划", "企劃", "监制", "監製", "统筹", "統籌", "发行", "發行", "混音",
+        "母带", "母帶", "录音", "錄音", "和声", "和聲", "和音", "配唱", "演唱",
+        "原唱", "词", "詞", "曲", "吉他", "贝斯", "貝斯", "鼓", "键盘", "鍵盤",
+        "弦乐", "弦樂", "录音师", "錄音師", "混音师", "混音師", "母带工程师",
+        "制作公司", "版权", "版權", "鸣谢", "鳴謝", "特别鸣谢", "特別鳴謝",
+        "op", "sp", "lyricist", "composer", "arranger", "producer", "mixing",
+        "mastering", "recording", "vocal", "guitar", "bass", "drums", "keyboard",
+        "strings"
+    )
+
+    /**
+     * Detects credit/metadata content lines such as "作词 : 罗言" or "OP：唯迹文化".
+     *
+     * Only treats a line as credit when the token before the separator is a known
+     * production role, so ordinary lyrics that happen to contain a colon are kept.
+     * Implemented without unicode-property regex to stay Kotlin-multiplatform safe.
+     */
+    fun isCreditLine(content: String): Boolean {
+        val trimmed = content.trim()
+        val separatorIndex = trimmed.indexOfFirst { it == ':' || it == '：' }
+        if (separatorIndex <= 0) return false
+        val role = trimmed.substring(0, separatorIndex).trim().lowercase()
+        if (role.isEmpty() || role.length > 12) return false
+        if (role.any { it.isWhitespace() }) return false
+        if (trimmed.substring(separatorIndex + 1).isBlank()) return false
+        return role in CREDIT_ROLES
+    }
 }

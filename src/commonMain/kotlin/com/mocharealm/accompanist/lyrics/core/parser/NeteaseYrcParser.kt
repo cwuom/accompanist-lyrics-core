@@ -69,7 +69,7 @@ object NeteaseYrcParser : ILyricsParser {
             }
         }
 
-        val syllables = normalizeSyllableTimes(rawSyllables, lineStart)
+        val syllables = normalizeSyllableSpacing(normalizeSyllableTimes(rawSyllables, lineStart))
         val effectiveStart = syllables.first().start
         val effectiveEnd = maxOf(lineEnd, syllables.last().end)
         return KaraokeLine.MainKaraokeLine(
@@ -80,6 +80,31 @@ object NeteaseYrcParser : ILyricsParser {
             end = effectiveEnd
         )
     }
+
+    // 网易云 YRC 数据里部分英文词会吞掉词尾空格（如 `(..)in(..)the` 应为 "in the"），
+    // 逐字渲染时直接拼接就会粘连成 "inthe"。此处在相邻两个 ASCII 单词音节间补回空格；
+    // CJK 逐字（无词间空格）与标点边界不是 ASCII 字母数字，不受影响
+    private fun normalizeSyllableSpacing(
+        syllables: List<KaraokeSyllable>
+    ): List<KaraokeSyllable> {
+        if (syllables.size < 2) {
+            return syllables
+        }
+        return syllables.mapIndexed { index, syllable ->
+            if (index == syllables.lastIndex) {
+                return@mapIndexed syllable
+            }
+            val current = syllable.content
+            val next = syllables[index + 1].content
+            val needsSpace = current.isNotEmpty() && next.isNotEmpty() &&
+                !current.last().isWhitespace() && !next.first().isWhitespace() &&
+                current.last().isAsciiWordChar() && next.first().isAsciiWordChar()
+            if (needsSpace) syllable.copy(content = "$current ") else syllable
+        }
+    }
+
+    private fun Char.isAsciiWordChar(): Boolean =
+        this in 'a'..'z' || this in 'A'..'Z' || this in '0'..'9'
 
     private fun normalizeSyllableTimes(
         syllables: List<KaraokeSyllable>,
