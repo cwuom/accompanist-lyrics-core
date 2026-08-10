@@ -27,7 +27,7 @@ class TTMLParserTest {
 
         val provider = object : PhoneticProvider {
             override val phoneticLevel: PhoneticLevel = PhoneticLevel.SYLLABLE
-            override fun getPhonetic(content: String): String = "Fallback"
+            override fun getPhonetic(string: String): String = "Fallback"
         }
 
         val result = TTMLParser(provider).parse(ttml)
@@ -65,7 +65,7 @@ class TTMLParserTest {
 
         val provider = object : PhoneticProvider {
             override val phoneticLevel: PhoneticLevel = PhoneticLevel.LINE
-            override fun getPhonetic(content: String): String = "Fallback"
+            override fun getPhonetic(string: String): String = "Fallback"
         }
 
         val result = TTMLParser(provider).parse(ttml)

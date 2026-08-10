@@ -8,5 +8,5 @@ android {
 
 dependencies {
     implementation(libs.kotlinx.serialization.json)
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
 }
